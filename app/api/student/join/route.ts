@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code') || '';
-    const lesson = previewClassByCode(code);
+    const lesson = await previewClassByCode(code);
     return Response.json({ ok: true, lesson });
   } catch (err) {
     return toErrorResponse(err);
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     const existingToken = cookieStore.get(STUDENT_COOKIE_NAME)?.value;
 
-    const joined = joinClassByCode({
+    const joined = await joinClassByCode({
       code: body.code,
       nickname: body.nickname,
       existingToken,

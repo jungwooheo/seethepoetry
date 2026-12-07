@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       throw new AppError('VALIDATION_ERROR', '수업 정보, 활동, 답변 내용을 모두 입력해 주세요.', 400);
     }
 
-    const saved = submitStudentResponse(payload, rawToken, {
+    const saved = await submitStudentResponse(payload, rawToken, {
       classId: body.classId,
       activityId: body.activityId,
       answer: body.answer,

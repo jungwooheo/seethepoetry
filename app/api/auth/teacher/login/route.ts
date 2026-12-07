@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       throw new AppError('VALIDATION_ERROR', '이메일과 비밀번호를 모두 입력해 주세요.', 400);
     }
 
-    const teacher = authenticateTeacher(body.email, body.password);
+    const teacher = await authenticateTeacher(body.email, body.password);
     const token = createTeacherSessionToken(teacher);
     const isHttps =
       request.headers.get('x-forwarded-proto') === 'https' ||

@@ -109,13 +109,16 @@ export function broadcastStudentResponse(responsePayload: object): void {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (supabaseUrl && supabaseAnonKey && !supabaseUrl.includes('dummy')) {
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        apikey: supabaseAnonKey,
+      };
+      if (supabaseAnonKey.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${supabaseAnonKey}`;
+      }
       fetch(`${supabaseUrl}/rest/v1/rpc/broadcast_response`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-        },
+        headers,
         body: JSON.stringify(responsePayload),
       }).catch(() => {
         // 백엔드 미구성 시 무시

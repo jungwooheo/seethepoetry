@@ -1,12 +1,13 @@
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { POEMS } from '@/app/lib/poems';
 import { ACTIVITIES, SAMPLE_LESSONS, SAMPLE_STUDENTS, SAMPLE_RESPONSES } from '@/app/lib/data';
 import { hashPassword, hashSessionToken } from './auth';
 
 const globalForDb = globalThis as unknown as {
-  __seethepoetryDb?: DatabaseSync;
+  __seethepoetryDb?: DatabaseSyncType;
   __seethepoetryDbPath?: string;
 };
 
@@ -15,13 +16,21 @@ export function resolveDbPath(): string {
     return process.env.SEETHEPOETRY_DB_PATH;
   }
   const dataDir = path.join(process.cwd(), '.data');
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  try {
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    return path.join(dataDir, 'seethepoetry.db');
+  } catch {
+    const tmpDir = path.join(os.tmpdir(), 'seethepoetry-data');
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
+    return path.join(tmpDir, 'seethepoetry.db');
   }
-  return path.join(dataDir, 'seethepoetry.db');
 }
 
-export function getDb(): DatabaseSync {
+export function getDb(): DatabaseSyncType {
   const targetPath = resolveDbPath();
   if (globalForDb.__seethepoetryDb && globalForDb.__seethepoetryDbPath === targetPath) {
     return globalForDb.__seethepoetryDb;
@@ -40,7 +49,16 @@ export function getDb(): DatabaseSync {
     }
   }
 
-  const db = new DatabaseSync(targetPath);
+  const getBuiltinModule = (
+    process as unknown as {
+      getBuiltinModule?: (id: string) => typeof import('node:sqlite') | undefined;
+    }
+  ).getBuiltinModule;
+  const sqliteMod = getBuiltinModule ? getBuiltinModule('node:sqlite') : undefined;
+  if (!sqliteMod) {
+    throw new Error('node:sqlite built-in module is not available in this runtime.');
+  }
+  const db = new sqliteMod.DatabaseSync(targetPath);
   db.exec('PRAGMA foreign_keys = ON;');
   if (targetPath !== ':memory:') {
     db.exec('PRAGMA journal_mode = WAL;');
@@ -64,7 +82,7 @@ export function resetDbCacheForTests(): void {
   globalForDb.__seethepoetryDbPath = undefined;
 }
 
-function initSchema(db: DatabaseSync): void {
+function initSchema(db: DatabaseSyncType): void {
   db.exec(`
     -- 1. teachers (교사 테이블)
     CREATE TABLE IF NOT EXISTS teachers (
@@ -173,7 +191,7 @@ function initSchema(db: DatabaseSync): void {
   `);
 }
 
-function seedInitialData(db: DatabaseSync): void {
+function seedInitialData(db: DatabaseSyncType): void {
   const teacherCountRow = db.prepare('SELECT COUNT(*) AS cnt FROM teachers').get() as { cnt: number };
   if (teacherCountRow.cnt > 0) {
     return;

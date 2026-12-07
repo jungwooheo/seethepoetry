@@ -13,7 +13,7 @@ export async function PATCH(
     if (!body || typeof body.isPinned !== 'boolean') {
       throw new AppError('VALIDATION_ERROR', '고정 상태 값이 올바르지 않습니다.', 400);
     }
-    const updated = toggleResponsePin(teacher.sub, id, body.isPinned);
+    const updated = await toggleResponsePin(teacher.sub, id, body.isPinned);
     return Response.json({ ok: true, response: updated });
   } catch (err) {
     return toErrorResponse(err);
@@ -27,7 +27,7 @@ export async function DELETE(
   try {
     const teacher = await getTeacherSessionFromCookies();
     const { id } = await ctx.params;
-    const result = deleteTeacherResponse(teacher.sub, id);
+    const result = await deleteTeacherResponse(teacher.sub, id);
     return Response.json({ ok: true, ...result });
   } catch (err) {
     return toErrorResponse(err);

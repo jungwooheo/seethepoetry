@@ -11,7 +11,7 @@ export async function GET(
     const teacher = await getTeacherSessionFromCookies();
     const { id } = await ctx.params;
     // 교사 소유권 검증 (타 교사 수업 실시간 스트림 구독 차단)
-    getTeacherClassDetail(teacher.sub, id);
+    await getTeacherClassDetail(teacher.sub, id);
 
     const encoder = new TextEncoder();
     let cleanup: (() => void) | null = null;

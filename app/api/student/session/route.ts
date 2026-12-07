@@ -9,7 +9,7 @@ import { toErrorResponse } from '@/app/lib/server/errors';
 export async function GET() {
   try {
     const { rawToken, payload } = await getStudentSessionFromCookies();
-    verifyStudentAccess(payload, rawToken, payload.classId);
+    await verifyStudentAccess(payload, rawToken, payload.classId);
     return Response.json({
       ok: true,
       session: {

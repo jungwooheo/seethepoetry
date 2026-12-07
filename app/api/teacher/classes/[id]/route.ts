@@ -13,7 +13,7 @@ export async function GET(
   try {
     const teacher = await getTeacherSessionFromCookies();
     const { id } = await ctx.params;
-    const detail = getTeacherClassDetail(teacher.sub, id);
+    const detail = await getTeacherClassDetail(teacher.sub, id);
     return Response.json({ ok: true, ...detail });
   } catch (err) {
     return toErrorResponse(err);
@@ -36,7 +36,7 @@ export async function PATCH(
     if (!body) {
       throw new AppError('VALIDATION_ERROR', '수정할 수업 설정을 입력해 주세요.', 400);
     }
-    const updated = updateTeacherClass(teacher.sub, id, body);
+    const updated = await updateTeacherClass(teacher.sub, id, body);
     return Response.json({ ok: true, lesson: updated });
   } catch (err) {
     return toErrorResponse(err);
@@ -50,7 +50,7 @@ export async function DELETE(
   try {
     const teacher = await getTeacherSessionFromCookies();
     const { id } = await ctx.params;
-    const result = deleteTeacherClass(teacher.sub, id);
+    const result = await deleteTeacherClass(teacher.sub, id);
     return Response.json({ ok: true, ...result });
   } catch (err) {
     return toErrorResponse(err);

@@ -9,7 +9,7 @@ export async function GET(
   try {
     const { rawToken, payload } = await getStudentSessionFromCookies();
     const { id } = await ctx.params;
-    const data = getStudentClassView(payload, rawToken, id);
+    const data = await getStudentClassView(payload, rawToken, id);
     return Response.json({ ok: true, ...data });
   } catch (err) {
     return toErrorResponse(err);
